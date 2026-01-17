@@ -2,20 +2,13 @@
 
 namespace App\Domains\Auth\DTO;
 
-class AuthTokenDTO
+use App\Domains\Commons\DTO\DTO;
+
+class AuthTokenDTO extends DTO
 {
     public function __construct(
-        public string $token,
-        public string $type = 'bearer',
-        public int $expiresIn = 3600
+        public readonly string $token,
+        public readonly string $type = 'bearer',
+        public readonly int $expiresIn = 3600
     ) {}
-
-    public function toArray(): array
-    {
-        return [
-            'access_token' => $this->token,
-            'token_type'   => $this->type,
-            'expires_in'   => $this->expiresIn,
-        ];
-    }
 }
