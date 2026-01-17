@@ -4,6 +4,7 @@ namespace App\Domains\Auth\Http\Controllers;
 
 use App\Domains\Auth\Actions\LoginAction;
 use App\Domains\Auth\Actions\RegisterAction;
+use App\Domains\Auth\DTO\NewUserDTO;
 use App\Domains\Auth\Exceptions\InvalidCredentialsException;
 use App\Domains\Auth\Http\Requests\LoginRequest;
 use App\Domains\Auth\Http\Requests\RegisterRequest;
@@ -28,15 +29,16 @@ class AuthController
         }catch(InvalidCredentialsException $e){
             return $this->unauthorizedResponse(HttpMessages::INVALID_CREDENTIALS);
         }catch(Throwable $th){
-            return $this->serverErrorResponse(HttpMessages::INTERNAL_ERROR);
+            return $this->serverErrorResponse(HttpMessages::INTERNAL_ERROR . $th->getMessage());
         }
     }
 
     public function register(RegisterRequest $request, RegisterAction $action): JsonResponse
     {
-        $user = $action->execute($request->validated());
+        $userDTO = new NewUserDTO($request->name, $request->email, $request->password);
+        $userData = $action->execute($userDTO);
 
-        return response()->json($user, 201);
+        return response()->json($userData, 201);
     }
 
     public function me(): JsonResponse
